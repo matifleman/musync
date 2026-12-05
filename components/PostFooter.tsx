@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { AnimatedPressable } from './AnimatedPressable';
 import CommentsModal from './CommentsModal';
+import GenreBadges from './GenreBadges';
 
 type Props = {
   post: Post;
@@ -57,6 +58,9 @@ export default function PostFooter({ post }: Props) {
           {post.caption}
         </Text>
       ) : null}
+
+      {/* Renders nothing for posts created before genres existed. */}
+      <GenreBadges genres={post.genres} />
 
       {showComments && (
         <CommentsModal
