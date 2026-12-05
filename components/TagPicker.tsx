@@ -14,6 +14,8 @@ type Props<T extends Tag> = {
   error?: boolean
   // Instruments show their icon; genres have none.
   renderIcon?: (item: T) => React.ReactNode
+  // Accent for a selected row; genres pass their genre color. Defaults to the app blue.
+  selectedColor?: (item: T) => string
 }
 
 // The selectable list behind both catalogue pickers - the instrument and genre modals on the
@@ -27,6 +29,7 @@ export default function TagPicker<T extends Tag>({
   loading,
   error,
   renderIcon,
+  selectedColor,
 }: Props<T>) {
   const toggle = (id: number) => {
     if (selectedIds.includes(id)) return onChange(selectedIds.filter((x) => x !== id))
@@ -47,9 +50,10 @@ export default function TagPicker<T extends Tag>({
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => {
           const isSelected = selectedIds.includes(item.id)
+          const accent = selectedColor?.(item) ?? COLORS.lightBlueX2
           return (
             <AnimatedPressable
-              style={isSelected ? [styles.row, styles.rowSelected] : styles.row}
+              style={isSelected ? [styles.row, { backgroundColor: accent, borderColor: accent }] : styles.row}
               onPress={() => toggle(item.id)}
             >
               {renderIcon ? renderIcon(item) : null}
@@ -81,11 +85,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
     marginBottom: 8,
-  },
-
-  rowSelected: {
-    backgroundColor: COLORS.lightBlueX2,
-    borderColor: COLORS.lightBlueX2,
   },
 
   rowText: {

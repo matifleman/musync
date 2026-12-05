@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 import { AnimatedPressable } from './AnimatedPressable'
 import TagPicker from './TagPicker'
+import { genreColor } from '@/constants/GenreColors'
 
 type Props = {
   visible: boolean
@@ -57,6 +58,7 @@ export default function SelectGenresModal({ visible, selectedIds: initialSelecte
           maxSelected={maxSelected}
           loading={isLoading}
           error={isError}
+          selectedColor={(genre) => genreColor(genre.id)}
         />
 
         <AnimatedPressable style={styles.confirmButton} onPress={handleConfirm}>

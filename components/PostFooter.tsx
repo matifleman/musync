@@ -14,9 +14,10 @@ import GenreBadges from './GenreBadges';
 
 type Props = {
   post: Post;
+  highlightGenreIds?: number[];
 };
 
-export default function PostFooter({ post }: Props) {
+export default function PostFooter({ post, highlightGenreIds }: Props) {
   const [showComments, setShowComments] = useState(false);
   const toggleLike = useToggleLike(post.id);
 
@@ -60,7 +61,7 @@ export default function PostFooter({ post }: Props) {
       ) : null}
 
       {/* Renders nothing for posts created before genres existed. */}
-      <GenreBadges genres={post.genres} />
+      <GenreBadges genres={post.genres} highlightIds={highlightGenreIds} />
 
       {showComments && (
         <CommentsModal
