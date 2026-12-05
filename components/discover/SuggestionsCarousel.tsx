@@ -1,3 +1,4 @@
+import EmptyState from '@/components/EmptyState'
 import Skeleton from '@/components/Skeleton'
 import { COLORS } from '@/constants/Colors'
 import React from 'react'
@@ -51,7 +52,7 @@ export default function SuggestionsCarousel<T>({
     }
 
     if (isError) return <Text style={styles.message}>Couldn&apos;t load suggestions</Text>
-    if (items.length === 0) return <Text style={styles.message}>{emptyText}</Text>
+    if (items.length === 0) return <EmptyState compact icon="music-off" title={emptyText} />
 
     return (
       <FlatList

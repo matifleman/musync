@@ -23,6 +23,7 @@ import {
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { AnimatedPressable } from './AnimatedPressable';
+import EmptyState from './EmptyState';
 import Comment from "./Comment";
 
 type Props = {
@@ -99,7 +100,7 @@ export default function CommentsModal({ isVisible, onClose, postId, postAuthorId
   const renderList = () => {
     if (isLoading) return <ActivityIndicator color={COLORS.lightBlueX2} style={styles.listState} />;
     if (error) return <Text style={styles.listStateText}>Could not load comments</Text>;
-    if (comments.length === 0) return <Text style={styles.listStateText}>No comments yet</Text>;
+    if (comments.length === 0) return <EmptyState icon="chat-bubble-outline" title="No comments yet" subtitle="Start the jam - say something." />;
 
     return (
       <FlatList

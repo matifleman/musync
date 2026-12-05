@@ -1,5 +1,7 @@
 import { AnimatedPressable } from "@/components/AnimatedPressable";
 import ConfirmModal from '@/components/ConfirmModal';
+import EmptyState from "@/components/EmptyState";
+import EqualizerLoader from "@/components/EqualizerLoader";
 import FeedSkeleton from '@/components/skeletons/FeedSkeleton';
 import Post from "@/components/Post";
 import { COLORS } from "@/constants/Colors";
@@ -11,21 +13,29 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { InfiniteData, useQueryClient } from "@tanstack/react-query";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 const FEED_TABS: { mode: FeedMode; label: string }[] = [
   { mode: "following", label: "Following" },
   { mode: "for-you", label: "For You" },
 ];
 
-const EMPTY_TEXT: Record<FeedMode, string> = {
-  "following": "Start following people to watch posts 🫂",
-  "for-you": "No posts yet. Be the first to share some music 🎶",
+const EMPTY_STATE: Record<FeedMode, { icon: "queue-music" | "library-music"; title: string; subtitle: string }> = {
+  "following": {
+    icon: "queue-music",
+    title: "Your feed is quiet",
+    subtitle: "Follow musicians and bands to hear what they're up to.",
+  },
+  "for-you": {
+    icon: "library-music",
+    title: "No posts yet",
+    subtitle: "Be the first to share some music.",
+  },
 };
 
 export default function Index() {
 
-  const { signOut } = useSession();
+  const { signOut, currentUser } = useSession();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [mode, setMode] = useState<FeedMode>("following");
   const queryClient = useQueryClient();
@@ -50,6 +60,12 @@ export default function Index() {
       return true;
     });
   }, [data]);
+
+  // Only For You is ranked by genre, so only there do the matching chips get highlighted.
+  const highlightGenreIds = useMemo(
+    () => (mode === "for-you" ? (currentUser?.favoriteGenres ?? []).map((genre) => genre.id) : undefined),
+    [mode, currentUser]
+  );
 
   const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
@@ -91,10 +107,12 @@ export default function Index() {
       </View>
       <View style={styles.tabs}>
         {FEED_TABS.map((tab) => (
-          <AnimatedPressable key={tab.mode} style={styles.tab} onPress={() => setMode(tab.mode)}>
+          // Plain Pressable: AnimatedPressable wraps its child in an unstyled Animated.View,
+          // which drops flex: 1 and collapses the tabs to the left.
+          <Pressable key={tab.mode} style={styles.tab} onPress={() => setMode(tab.mode)}>
             <Text style={[styles.tabText, mode === tab.mode && styles.tabTextActive]}>{tab.label}</Text>
             {mode === tab.mode && <View style={styles.tabIndicator} />}
-          </AnimatedPressable>
+          </Pressable>
         ))}
       </View>
       {isLoading ? (
@@ -104,17 +122,21 @@ export default function Index() {
           contentContainerStyle={styles.postsList}
           data={posts}
           keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => <Post post={item} />}
+          renderItem={({ item }) => <Post post={item} highlightGenreIds={highlightGenreIds} />}
           showsVerticalScrollIndicator={false}
           refreshing={isRefetching && !isFetchingNextPage}
           onRefresh={handleRefresh}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
           ListFooterComponent={isFetchingNextPage ? (
-            <ActivityIndicator size="small" color={COLORS.white} style={styles.footerLoading} />
+            <View style={styles.footerLoading}><EqualizerLoader /></View>
           ) : null}
           ListEmptyComponent={
-            <Text style={styles.noPostsText}>{error ? `Failed to load posts: ${error.message}` : EMPTY_TEXT[mode]}</Text>
+            error ? (
+              <EmptyState icon="wifi-off" title="Couldn't load posts" subtitle={error.message} />
+            ) : (
+              <EmptyState {...EMPTY_STATE[mode]} />
+            )
           }
         />
       )}
@@ -177,8 +199,4 @@ const styles = StyleSheet.create({
     marginVertical: 16,
   },
 
-  noPostsText: {
-    textAlign: "center",
-    fontSize: 18,
-  },
 })
