@@ -5,6 +5,7 @@ import SelectGenresModal from "@/components/SelectGenresModal";
 import SelectInstrumentsModal from "@/components/SelectInstrumentsModal";
 import { COLORS } from "@/constants/Colors";
 import { FONTS } from "@/constants/Fonts";
+import { MAX_POST_GENRES, MIN_POST_GENRES } from "@/constants/Post";
 import { bandsService } from "@/services/bandsService";
 import { postsService } from "@/services/postsService";
 import { Genre } from "@/types/Band.type";
@@ -39,6 +40,10 @@ const BAND_PICTURE_SIZE = 110;
 const postSchema = z.object({
   caption: z.string().min(1, "Caption is required"),
   image: z.string().min(1, "Image is required"),
+  genreIds: z
+    .array(z.number())
+    .min(MIN_POST_GENRES, "Select at least one genre")
+    .max(MAX_POST_GENRES, `Select up to ${MAX_POST_GENRES} genres`),
 });
 
 type PostFormData = z.infer<typeof postSchema>;
@@ -60,6 +65,9 @@ export default function CreateScreen() {
   const [instrumentsModalVisible, setInstrumentsModalVisible] = useState(false);
   const [selectedGenres, setSelectedGenres] = useState<Genre[]>([]);
   const [genresModalVisible, setGenresModalVisible] = useState(false);
+  // Kept apart from the band's genres so switching modes never carries a selection across.
+  const [postGenres, setPostGenres] = useState<Genre[]>([]);
+  const [postGenresModalVisible, setPostGenresModalVisible] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
 
   const router = useRouter();
@@ -74,7 +82,7 @@ export default function CreateScreen() {
     formState: { errors: postErrors },
   } = useForm<PostFormData>({
     resolver: zodResolver(postSchema),
-    defaultValues: { caption: "", image: "" },
+    defaultValues: { caption: "", image: "", genreIds: [] },
   });
 
   const {
@@ -122,24 +130,26 @@ export default function CreateScreen() {
   // This ensures all entered data is cleared when returning to this screen
   useEffect(() => {
     if (!isFocused) {
-      resetPostForm({ caption: "", image: "" });
+      resetPostForm({ caption: "", image: "", genreIds: [] });
       setPreviewUri(null);
       resetBandForm({ name: "", instrumentIds: [] });
       setBandPictureUri(null);
       setSelectedInstruments([]);
       setSelectedGenres([]);
+      setPostGenres([]);
       setMode("post");
       setLoading(false);
     }
 
     return () => {
       // also clean up on unmount
-      resetPostForm({ caption: "", image: "" });
+      resetPostForm({ caption: "", image: "", genreIds: [] });
       setPreviewUri(null);
       resetBandForm({ name: "", instrumentIds: [] });
       setBandPictureUri(null);
       setSelectedInstruments([]);
       setSelectedGenres([]);
+      setPostGenres([]);
       setMode("post");
       setLoading(false);
     };
@@ -150,8 +160,10 @@ export default function CreateScreen() {
     setLoading(true);
     const formData = new FormData();
 
-    // Use field names that match backend model (Caption, Image)
+    // Use field names that match backend model (Caption, Image, GenreIds)
     formData.append("Caption", data.caption);
+    // One repeated field per id: ASP.NET binds repeated keys to List<int>.
+    data.genreIds.forEach((id) => formData.append("GenreIds", String(id)));
     if (data.image) {
       formData.append("Image", {
         uri: data.image,
@@ -307,6 +319,15 @@ export default function CreateScreen() {
             )}
           </AnimatedPressable>
           {postErrors.image && <Text style={styles.error}>{postErrors.image.message}</Text>}
+
+          <AnimatedPressable
+            style={styles.selectInstrumentsButton}
+            onPress={() => setPostGenresModalVisible(true)}
+          >
+            <Text style={styles.selectInstrumentsText}>Select genres</Text>
+          </AnimatedPressable>
+          <GenreBadges genres={postGenres} />
+          {postErrors.genreIds && <Text style={styles.error}>{postErrors.genreIds.message}</Text>}
         </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
@@ -370,6 +391,17 @@ export default function CreateScreen() {
         onClose={() => setGenresModalVisible(false)}
         onConfirm={(_ids, genres) => {
           setSelectedGenres(genres);
+        }}
+      />
+
+      <SelectGenresModal
+        visible={postGenresModalVisible}
+        selectedIds={postGenres.map((g) => g.id)}
+        maxSelected={MAX_POST_GENRES}
+        onClose={() => setPostGenresModalVisible(false)}
+        onConfirm={(ids, genres) => {
+          setPostValue("genreIds", ids, { shouldValidate: true });
+          setPostGenres(genres);
         }}
       />
     </KeyboardAvoidingView>
