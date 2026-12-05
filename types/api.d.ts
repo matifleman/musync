@@ -1675,6 +1675,7 @@ export interface paths {
                         Caption?: string;
                         /** Format: binary */
                         Image: string;
+                        GenreIds?: number[];
                     };
                 };
             };
@@ -1994,6 +1995,95 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/posts/{postId}/genres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    postId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePostGenresRequest"];
+                    "text/json": components["schemas"]["UpdatePostGenresRequest"];
+                    "application/*+json": components["schemas"]["UpdatePostGenresRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PostDTO"];
+                        "application/json": components["schemas"]["PostDTO"];
+                        "text/json": components["schemas"]["PostDTO"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/posts/{postId}/like": {
@@ -2876,6 +2966,7 @@ export interface components {
             author: components["schemas"]["UserDTO"];
             caption?: string | null;
             image: string | null;
+            genres?: components["schemas"]["GenreDTO"][] | null;
             liked?: boolean;
             /** Format: int32 */
             commentsCount?: number;
@@ -2957,6 +3048,9 @@ export interface components {
         };
         UpdatePostCaptionRequest: {
             caption?: string | null;
+        };
+        UpdatePostGenresRequest: {
+            genreIds?: number[] | null;
         };
         UpdateProfileCommand: {
             firstName?: string | null;

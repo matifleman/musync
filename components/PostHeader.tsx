@@ -1,6 +1,8 @@
 import { COLORS } from '@/constants/Colors';
+import { MAX_POST_GENRES, MIN_POST_GENRES } from '@/constants/Post';
 import { useSession } from '@/contexts/AuthContext';
 import { useDeletePost } from '@/hooks/useDeletePost';
+import { useUpdatePostGenres } from '@/hooks/useUpdatePostGenres';
 import { Post } from '@/types/Post.type';
 import { formatTimestamp } from '@/utilities/dateUtils';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -13,6 +15,7 @@ import { AnimatedPressable } from './AnimatedPressable';
 import ConfirmModal from './ConfirmModal';
 import EditCaptionModal from './EditCaptionModal';
 import PostMenu from './PostMenu';
+import SelectGenresModal from './SelectGenresModal';
 
 type Props = {
   post: Post;
@@ -28,8 +31,35 @@ export default function PostHeader({ post, onDeleted }: Props) {
   const [menuVisible, setMenuVisible] = useState(false);
   const [editVisible, setEditVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
+  const [genresVisible, setGenresVisible] = useState(false);
 
   const deletePost = useDeletePost();
+  const updateGenres = useUpdatePostGenres();
+
+  const handleGenresConfirm = (ids: number[]) => {
+    // Checked here too so an empty pick never costs a round trip; the backend enforces it anyway.
+    if (ids.length < MIN_POST_GENRES) {
+      Toast.show({ type: 'error', text1: 'Select at least one genre' });
+      return;
+    }
+    const current = post.genres.map((g) => g.id);
+    if (ids.length === current.length && ids.every((id) => current.includes(id))) return;
+
+    updateGenres.mutate(
+      { postId: post.id, genreIds: ids },
+      {
+        onSuccess: () => Toast.show({ type: 'success', text1: 'Genres updated' }),
+        onError: (error) => {
+          console.error('Error updating genres:', error);
+          Toast.show({
+            type: 'error',
+            text1: 'Could not update genres',
+            text2: error instanceof Error ? error.message : undefined,
+          });
+        },
+      },
+    );
+  };
 
   const handleDelete = () => {
     deletePost.mutate(post.id, {
@@ -81,12 +111,23 @@ export default function PostHeader({ post, onDeleted }: Props) {
           visible={menuVisible}
           onClose={() => setMenuVisible(false)}
           onEdit={() => setEditVisible(true)}
+          onEditGenres={() => setGenresVisible(true)}
           onDelete={() => setConfirmVisible(true)}
         />
       )}
 
       {editVisible && (
         <EditCaptionModal visible={editVisible} post={post} onClose={() => setEditVisible(false)} />
+      )}
+
+      {genresVisible && (
+        <SelectGenresModal
+          visible={genresVisible}
+          selectedIds={post.genres.map((g) => g.id)}
+          maxSelected={MAX_POST_GENRES}
+          onClose={() => setGenresVisible(false)}
+          onConfirm={handleGenresConfirm}
+        />
       )}
 
       {confirmVisible && (
