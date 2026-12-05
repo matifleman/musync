@@ -5,7 +5,7 @@ import SelectGenresModal from "@/components/SelectGenresModal";
 import SelectInstrumentsModal from "@/components/SelectInstrumentsModal";
 import { COLORS } from "@/constants/Colors";
 import { FONTS } from "@/constants/Fonts";
-import { MAX_GENRES, MAX_INSTRUMENTS } from "@/constants/Profile";
+import { BIO_MAX_LENGTH, MAX_GENRES, MAX_INSTRUMENTS } from "@/constants/Profile";
 import { useSession } from "@/contexts/AuthContext";
 import { DISCOVER_BANDS_QUERY_KEY } from "@/hooks/useDiscoverBands";
 import { DISCOVER_USERS_QUERY_KEY } from "@/hooks/useDiscoverUsers";
@@ -44,6 +44,7 @@ const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
   userName: z.string().min(6, "Username must be at least 6 characters"),
+  bio: z.string().max(BIO_MAX_LENGTH, `Bio must be ${BIO_MAX_LENGTH} characters or fewer`),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -74,7 +75,7 @@ export default function EditProfileScreen() {
     formState: { errors },
   } = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { firstName: "", lastName: "", userName: "" },
+    defaultValues: { firstName: "", lastName: "", userName: "", bio: "" },
   });
 
   // Seed local/form state from the session's current user exactly once — a
@@ -85,6 +86,7 @@ export default function EditProfileScreen() {
         firstName: currentUser.firstName ?? "",
         lastName: currentUser.lastName ?? "",
         userName: currentUser.userName ?? "",
+        bio: currentUser.bio ?? "",
       });
       setSelectedInstruments(currentUser.favoriteInstruments ?? []);
       setSelectedGenres(currentUser.favoriteGenres ?? []);
@@ -119,7 +121,8 @@ export default function EditProfileScreen() {
     if (
       data.firstName !== currentUser.firstName ||
       data.lastName !== currentUser.lastName ||
-      data.userName !== currentUser.userName
+      data.userName !== currentUser.userName ||
+      data.bio.trim() !== (currentUser.bio ?? "")
     ) {
       anyChange = true;
       try {
@@ -127,6 +130,8 @@ export default function EditProfileScreen() {
           firstName: data.firstName,
           lastName: data.lastName,
           userName: data.userName,
+          // The API trims it and stores an empty bio as null.
+          bio: data.bio,
         });
       } catch (err) {
         console.error("Error updating profile:", err);
@@ -284,6 +289,23 @@ export default function EditProfileScreen() {
             />
             {errors.userName && <Text style={styles.error}>{errors.userName.message}</Text>}
 
+            <Controller
+              control={control}
+              name="bio"
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  style={[styles.input, styles.bioInput]}
+                  placeholder="Bio: what do you play, what are you listening to?"
+                  placeholderTextColor={COLORS.gray}
+                  multiline
+                  maxLength={BIO_MAX_LENGTH}
+                  value={value}
+                  onChangeText={onChange}
+                />
+              )}
+            />
+            {errors.bio && <Text style={styles.error}>{errors.bio.message}</Text>}
+
             <AnimatedPressable
               style={styles.selectInstrumentsButton}
               onPress={() => setInstrumentsModalVisible(true)}
@@ -417,6 +439,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.gray,
     fontFamily: FONTS.spaceMono,
+  },
+
+  bioInput: {
+    minHeight: 80,
+    textAlignVertical: "top",
   },
 
   selectInstrumentsButton: {
