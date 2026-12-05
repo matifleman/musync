@@ -2943,6 +2943,7 @@ export interface components {
             /** Format: int32 */
             age?: number;
             profilePicture: string | null;
+            bio?: string | null;
             /** Format: int32 */
             followersCount?: number;
             /** Format: int32 */
@@ -3107,6 +3108,7 @@ export interface components {
             firstName?: string | null;
             lastName?: string | null;
             userName?: string | null;
+            bio?: string | null;
         };
         UserBandDTO: {
             /** Format: int32 */
@@ -3127,6 +3129,7 @@ export interface components {
             /** Format: int32 */
             age?: number;
             profilePicture: string | null;
+            bio?: string | null;
             /** Format: int32 */
             followersCount?: number;
             /** Format: int32 */

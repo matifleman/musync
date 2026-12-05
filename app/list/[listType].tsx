@@ -1,4 +1,5 @@
 import { AnimatedPressable } from "@/components/AnimatedPressable"
+import EmptyState from "@/components/EmptyState"
 import FollowButton from "@/components/FollowButton"
 import { useToggleFollowBand } from "@/hooks/useToggleFollowBand"
 import { useToggleFollowUser } from "@/hooks/useToggleFollowUser"
@@ -34,11 +35,11 @@ const TITLES: Record<ListType, string> = {
   'band-followers': 'Followers',
 }
 
-const EMPTY_MESSAGES: Record<ListType, string> = {
-  followers: "No followers yet.",
-  following: "Not following anyone yet.",
-  bands: "Not following any bands yet.",
-  'band-followers': "No followers yet.",
+const EMPTY_STATES: Record<ListType, { icon: "headphones" | "person-search" | "album"; title: string }> = {
+  followers: { icon: "headphones", title: "No listeners yet" },
+  following: { icon: "person-search", title: "Not following anyone yet" },
+  bands: { icon: "album", title: "Not following any bands yet" },
+  'band-followers': { icon: "headphones", title: "No listeners yet" },
 }
 
 export default function ListScreen() {
@@ -162,9 +163,7 @@ export default function ListScreen() {
             <ActivityIndicator size="small" color={COLORS.white} style={styles.footerLoading} />
           ) : null}
           ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>{EMPTY_MESSAGES[listType]}</Text>
-            </View>
+            <EmptyState {...EMPTY_STATES[listType]} />
           }
         />
       ) : (
@@ -179,9 +178,7 @@ export default function ListScreen() {
             <ActivityIndicator size="small" color={COLORS.white} style={styles.footerLoading} />
           ) : null}
           ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>{EMPTY_MESSAGES[listType]}</Text>
-            </View>
+            <EmptyState {...EMPTY_STATES[listType]} />
           }
         />
       )}
@@ -249,15 +246,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 14,
-    color: COLORS.gray,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 40,
-  },
-  emptyText: {
-    fontSize: 16,
     color: COLORS.gray,
   },
   footerLoading: {

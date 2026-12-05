@@ -1,7 +1,8 @@
 import { COLORS } from '@/constants/Colors';
 import { FONTS } from '@/constants/Fonts';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import EqualizerLoader from './EqualizerLoader';
 
 type Props = {
   message?: string;
@@ -11,7 +12,7 @@ export default function Loading({ message = 'Loading' }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <ActivityIndicator size="large" color={COLORS.white} />
+        <EqualizerLoader size="large" color={COLORS.white} />
         <Text style={styles.text}>{message}</Text>
       </View>
     </View>

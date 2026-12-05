@@ -4,6 +4,7 @@ import SuggestedMusicians from '@/components/discover/SuggestedMusicians'
 import InstrumentIcon from '@/components/InstrumentIcon'
 import TagPicker from '@/components/TagPicker'
 import { COLORS } from '@/constants/Colors'
+import { genreColor } from '@/constants/GenreColors'
 import { MAX_GENRES, MAX_INSTRUMENTS } from '@/constants/Profile'
 import { useSession } from '@/contexts/AuthContext'
 import { DISCOVER_BANDS_QUERY_KEY } from '@/hooks/useDiscoverBands'
@@ -110,6 +111,7 @@ export default function OnboardingScreen() {
           maxSelected={MAX_GENRES}
           loading={genres.isLoading}
           error={genres.isError}
+          selectedColor={(genre) => genreColor(genre.id)}
         />
       )
     }

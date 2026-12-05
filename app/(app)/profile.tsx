@@ -1,4 +1,5 @@
 import { AnimatedPressable } from "@/components/AnimatedPressable"
+import EmptyState from "@/components/EmptyState"
 import GenreBadges from "@/components/GenreBadges"
 import InstrumentBadges from "@/components/InstrumentBadges"
 import ProfileMenu from "@/components/ProfileMenu"
@@ -15,7 +16,6 @@ import { usePostsGridItemSize, POSTS_GRID_SPACING } from "@/hooks/usePostsGridIt
 import { useUserPosts } from "@/hooks/useUserPosts"
 import { usersService } from "@/services/usersService"
 import { resolveUserProfilePictureUrl } from "@/utilities/resolverServerImageUrls"
-import Entypo from "@expo/vector-icons/Entypo"
 import MaterialIcons from "@expo/vector-icons/MaterialIcons"
 import { router, useFocusEffect } from "expo-router"
 import React, { useCallback, useMemo, useState } from 'react'
@@ -107,7 +107,7 @@ export default function ProfileScreen() {
         <View style={styles.infoBlock}>
           <Text style={styles.name}>{fullName}</Text>
           <Text style={styles.username}>@{user.userName}</Text>
-          {/* Puedes agregar bio cuando tu backend lo tenga */}
+          {user.bio ? <Text style={styles.bio}>{user.bio}</Text> : null}
           <InstrumentBadges instruments={user.favoriteInstruments ?? []} />
           <GenreBadges genres={user.favoriteGenres ?? []} />
         </View>
@@ -116,15 +116,12 @@ export default function ProfileScreen() {
 
         {
           !postsLoading && postsCount === 0 && (
-            <View style={[styles.centerContent, {marginTop: 40}]}>
-              <Text style={{color: COLORS.white, fontSize: 20}}>You haven&apos;t posted anything yet.</Text>
-              <AnimatedPressable style={{flexDirection: "row", marginTop: 20, alignItems: "center"}} onPress={() => router.navigate("/(app)/create")}>
-                <Text style={{color: COLORS.lightBlueX2, fontSize: 18}}>
-                  Create your first post!
-                </Text>
-                <Entypo style={{marginLeft: 6}} name="chevron-with-circle-right" size={24} color={COLORS.lightBlueX2} />
-              </AnimatedPressable>
-            </View>
+            <EmptyState
+              icon="mic"
+              title="Your stage is empty"
+              subtitle="Share a rehearsal, a gig or the song on repeat."
+              action={{ label: "Create your first post", onPress: () => router.navigate("/(app)/create") }}
+            />
           )
         }
 

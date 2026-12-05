@@ -1,4 +1,5 @@
 import { AnimatedPressable } from "@/components/AnimatedPressable"
+import EmptyState from "@/components/EmptyState"
 import GenreBadges from "@/components/GenreBadges"
 import InstrumentBadges from "@/components/InstrumentBadges"
 import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton"
@@ -112,6 +113,7 @@ export default function UserProfileScreen() {
       <View style={styles.infoBlock}>
         <Text style={styles.name}>{fullName}</Text>
         <Text style={styles.username}>@{user.userName}</Text>
+        {user.bio ? <Text style={styles.bio}>{user.bio}</Text> : null}
         <InstrumentBadges instruments={user.favoriteInstruments ?? []} />
         <GenreBadges genres={user.favoriteGenres ?? []} />
 
@@ -136,9 +138,7 @@ export default function UserProfileScreen() {
 
       {
         posts.length === 0 && (
-          <View style={[styles.centerContent, {marginTop: 40}]}>
-            <Text style={{color: COLORS.white, fontSize: 20}}>{user.userName} hasn&apos;t posted anything yet.</Text>
-          </View>
+          <EmptyState icon="mic-off" title={`${user.userName} hasn't posted yet`} subtitle="Check back after their next session." />
         )
       }
 
@@ -161,10 +161,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: COLORS.black,
-  },
-  centerContent: {
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   screenContent: {
     paddingBottom: 40,
@@ -231,6 +227,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.gray,
     marginTop: 2,
+  },
+  bio: {
+    marginTop: 8,
+    fontSize: 14,
+    color: COLORS.white,
+    textAlign: 'center',
   },
   actionRow: {
     flexDirection: "row",

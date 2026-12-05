@@ -9,16 +9,18 @@ import PostHeader from "./PostHeader";
 type Props = {
   post: PostType;
   onDeleted?: () => void;
+  // Passed by the For You feed so the genres matching the viewer's favorites stand out.
+  highlightGenreIds?: number[];
 };
 
-export default function Post({ post, onDeleted }: Props) {
+export default function Post({ post, onDeleted, highlightGenreIds }: Props) {
   return (
     <View style={styles.card}>
       <PostHeader post={post} onDeleted={onDeleted} />
 
       <Image source={post.image} style={styles.postImage} />
 
-      <PostFooter post={post} />
+      <PostFooter post={post} highlightGenreIds={highlightGenreIds} />
     </View>
   );
 }
