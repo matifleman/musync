@@ -9,12 +9,13 @@ type Props = {
   visible: boolean
   onClose: () => void
   onEdit: () => void
+  onEditGenres: () => void
   onDelete: () => void
 }
 
 // A sheet rather than the anchored dropdown ProfileMenu uses: a post can sit
 // anywhere in a scrolling feed, so there is no fixed anchor to position against.
-export default function PostMenu({ visible, onClose, onEdit, onDelete }: Props) {
+export default function PostMenu({ visible, onClose, onEdit, onEditGenres, onDelete }: Props) {
   if (!visible) return null
 
   return (
@@ -32,6 +33,17 @@ export default function PostMenu({ visible, onClose, onEdit, onDelete }: Props) 
           >
             <MaterialIcons name="edit" size={20} color={COLORS.white} />
             <Text style={styles.itemText}>Edit caption</Text>
+          </AnimatedPressable>
+
+          <AnimatedPressable
+            style={styles.item}
+            onPress={() => {
+              onClose()
+              onEditGenres()
+            }}
+          >
+            <MaterialIcons name="music-note" size={20} color={COLORS.white} />
+            <Text style={styles.itemText}>Edit genres</Text>
           </AnimatedPressable>
 
           <AnimatedPressable

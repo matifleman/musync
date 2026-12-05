@@ -1,4 +1,5 @@
 import type { components } from '@/types/api'
+import type { Defined } from '@/types/apiTypeHelpers'
 import { Post } from '@/types/Post.type'
 import { apiError, apiFetch } from '@/utilities/api'
 import { resolvePostImageUrls, resolveServerImageUrls } from '@/utilities/resolverServerImageUrls'
@@ -8,6 +9,7 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL
 // Not wrapped in Defined<>: a null caption is exactly the value we need to send
 // when the author clears it.
 export type UpdatePostCaptionRequest = components["schemas"]["UpdatePostCaptionRequest"]
+export type UpdatePostGenresRequest = Defined<components["schemas"]["UpdatePostGenresRequest"]>
 
 export const postsService = {
   async getFeed(pageNumber = 1, pageSize = 20): Promise<Post[]> {
@@ -51,6 +53,18 @@ export const postsService = {
       body: JSON.stringify(body),
     })
     if (!response.ok) throw await apiError(response, 'Failed to update caption')
+    const data: Post = await response.json()
+    return resolvePostImageUrls(data)
+  },
+
+  async updatePostGenres(postId: number, genreIds: number[]): Promise<Post> {
+    const body: UpdatePostGenresRequest = { genreIds }
+    const response = await apiFetch(`${API_URL}/posts/${postId}/genres`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (!response.ok) throw await apiError(response, 'Failed to update genres')
     const data: Post = await response.json()
     return resolvePostImageUrls(data)
   },
