@@ -5,7 +5,7 @@ import Post from "@/components/Post";
 import { COLORS } from "@/constants/Colors";
 import { FONTS } from "@/constants/Fonts";
 import { useSession } from "@/contexts/AuthContext";
-import { FEED_QUERY_KEY, usePosts } from "@/hooks/usePosts";
+import { FEED_MODE_QUERY_KEY, FeedMode, usePosts } from "@/hooks/usePosts";
 import { Post as PostType } from "@/types/Post.type";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { InfiniteData, useQueryClient } from "@tanstack/react-query";
@@ -13,10 +13,21 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 
+const FEED_TABS: { mode: FeedMode; label: string }[] = [
+  { mode: "following", label: "Following" },
+  { mode: "for-you", label: "For You" },
+];
+
+const EMPTY_TEXT: Record<FeedMode, string> = {
+  "following": "Start following people to watch posts 🫂",
+  "for-you": "No posts yet. Be the first to share some music 🎶",
+};
+
 export default function Index() {
 
   const { signOut } = useSession();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [mode, setMode] = useState<FeedMode>("following");
   const queryClient = useQueryClient();
   const {
     data,
@@ -27,7 +38,7 @@ export default function Index() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = usePosts();
+  } = usePosts(mode);
 
   // Offset paging can return the same post twice if someone posts while the
   // user is scrolling, so keep only the first occurrence of each id.
@@ -47,7 +58,7 @@ export default function Index() {
   // Drop every page but the first before refetching, so pull-to-refresh goes
   // back to page 1 while the current list stays on screen.
   const handleRefresh = () => {
-    queryClient.setQueryData<InfiniteData<PostType[]>>(FEED_QUERY_KEY, (old) =>
+    queryClient.setQueryData<InfiniteData<PostType[]>>(FEED_MODE_QUERY_KEY(mode), (old) =>
       old ? { pages: old.pages.slice(0, 1), pageParams: old.pageParams.slice(0, 1) } : old
     );
     refetch();
@@ -78,6 +89,14 @@ export default function Index() {
           }}
         />
       </View>
+      <View style={styles.tabs}>
+        {FEED_TABS.map((tab) => (
+          <AnimatedPressable key={tab.mode} style={styles.tab} onPress={() => setMode(tab.mode)}>
+            <Text style={[styles.tabText, mode === tab.mode && styles.tabTextActive]}>{tab.label}</Text>
+            {mode === tab.mode && <View style={styles.tabIndicator} />}
+          </AnimatedPressable>
+        ))}
+      </View>
       {isLoading ? (
         <FeedSkeleton />
       ) : (
@@ -95,7 +114,7 @@ export default function Index() {
             <ActivityIndicator size="small" color={COLORS.white} style={styles.footerLoading} />
           ) : null}
           ListEmptyComponent={
-            <Text style={styles.noPostsText}>{error ? `Failed to load posts: ${error.message}` : 'Start following people to watch posts 🫂'}</Text>
+            <Text style={styles.noPostsText}>{error ? `Failed to load posts: ${error.message}` : EMPTY_TEXT[mode]}</Text>
           }
         />
       )}
@@ -112,6 +131,36 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: .5,
     borderBottomColor: COLORS.gray,
+  },
+
+  tabs: {
+    flexDirection: "row",
+    borderBottomWidth: .5,
+    borderBottomColor: COLORS.gray,
+  },
+
+  tab: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 10,
+  },
+
+  tabText: {
+    fontFamily: FONTS.jetBrainsMono,
+    fontSize: 15,
+    color: COLORS.gray,
+  },
+
+  tabTextActive: {
+    color: COLORS.lightBlueX2,
+  },
+
+  tabIndicator: {
+    position: "absolute",
+    bottom: 0,
+    height: 2,
+    width: "40%",
+    backgroundColor: COLORS.lightBlueX2,
   },
 
   postsList: {

@@ -31,7 +31,7 @@ export function patchPostCommentsCount(queryClient: QueryClient, postId: number,
   const shift = (post: Post) =>
     post.id === postId ? { ...post, commentsCount: Math.max(0, post.commentsCount + delta) } : post;
 
-  queryClient.setQueryData<InfiniteData<Post[]>>(FEED_QUERY_KEY, (old) =>
+  queryClient.setQueriesData<InfiniteData<Post[]>>({ queryKey: FEED_QUERY_KEY }, (old) =>
     old ? { ...old, pages: old.pages.map((page) => page.map(shift)) } : old
   );
   queryClient.setQueryData<Post>(POST_DETAIL_QUERY_KEY(postId), (old) => (old ? shift(old) : old));

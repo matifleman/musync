@@ -18,7 +18,7 @@ export function useDeletePost() {
 
       // Splice the post out so the row/tile disappears in the same frame. No
       // rollback needed: the server already confirmed the delete.
-      queryClient.setQueryData<InfiniteData<Post[]>>(FEED_QUERY_KEY, (old) =>
+      queryClient.setQueriesData<InfiniteData<Post[]>>({ queryKey: FEED_QUERY_KEY }, (old) =>
         old ? { ...old, pages: old.pages.map((page) => page.filter((p) => p.id !== postId)) } : old
       );
       queryClient.setQueriesData<Post[]>({ queryKey: AUTHOR_POSTS_QUERY_PREFIX }, (old) =>
