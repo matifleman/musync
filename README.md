@@ -10,7 +10,7 @@ Built with **Expo (React Native)**, expo-router and React Query. The backend is 
 
 - **The API running.** Follow the [musync-api quick start](https://github.com/matifleman/musync-api#readme); it only needs Docker.
 - **[Node.js](https://nodejs.org/) 20 LTS or newer** (includes `npm`).
-- **A phone with [Expo Go](https://expo.dev/go)** (Android or iOS), connected to the **same Wi-Fi network** as your computer.
+- **A phone with [Expo Go](https://expo.dev/go)** (Android or iOS, current store version: the app uses Expo SDK 57), connected to the **same Wi-Fi network** as your computer.
 
 ## Quick start
 
@@ -22,7 +22,7 @@ cd musync
 npm install
 ```
 
-### 2. Point the app at the API
+### 2. Point the app at the API (environment variables)
 
 The phone reaches the API over your local network, so it needs your **computer's local IP address** (not `localhost`, which on the phone means the phone itself).
 
@@ -32,7 +32,15 @@ The phone reaches the API over your local network, so it needs your **computer's
 | macOS | `ipconfig getifaddr en0` | e.g. `192.168.0.10` |
 | Linux | `hostname -I` | the first address |
 
-Copy the example env file and put that IP in both URLs:
+The app reads three environment variables from a `.env` file:
+
+| Variable | Value |
+|---|---|
+| `EXPO_PUBLIC_API_URL` | `http://<your-ip>:5000/api` |
+| `EXPO_PUBLIC_SERVER_URL` | `http://<your-ip>:5000` (images are served from here) |
+| `EXPO_PUBLIC_USE_RN_FETCH` | `1` (leave as is: needed for image uploads) |
+
+Copy the example file and put your IP in both URLs:
 
 ```bash
 cp .env.example .env        # Windows (cmd): copy .env.example .env
@@ -51,7 +59,9 @@ To check it before opening the app, browse to `http://<your-ip>:5000` **from the
 npm start
 ```
 
-Scan the QR code shown in the terminal: with the **Expo Go** app on Android, or with the **Camera** app on iOS. Create an account and you're in.
+Scan the QR code shown in the terminal: with the **Expo Go** app on Android, or with the **Camera** app on iOS.
+
+Sign in with the demo account **`lucia@example.com`** / **`musync1234`** (the API loads demo users, bands and posts on its first start; see the [musync-api README](https://github.com/matifleman/musync-api#demo-data) for all accounts), or create your own account.
 
 > If you edit `.env` later, restart with `npx expo start -c` so the new values are picked up.
 
@@ -67,16 +77,18 @@ Scan the QR code shown in the terminal: with the **Expo Go** app on Android, or 
 | `429 Too Many Requests` when logging in | Sign-in is limited to 5 attempts per minute. Wait a minute. |
 | Running the API inside WSL2 | Enable [mirrored networking](https://learn.microsoft.com/windows/wsl/networking#mirrored-mode-networking) so the phone can reach it at the Windows IP, or run the API with Docker Desktop on Windows. |
 
-### Other targets
+### Emulators
 
-| Target | `EXPO_PUBLIC_*` host | Command |
+| Target | `EXPO_PUBLIC_*` host | How |
 |---|---|---|
-| Physical phone (Expo Go) | your computer's local IP | `npm start` |
-| Android emulator | `10.0.2.2` | `npm run android` |
-| iOS simulator (macOS) | `localhost` | `npm run ios` |
-| Web browser | `localhost` | `npm run web` |
+| Android emulator | `10.0.2.2` | `npm start`, then press `a` |
+| iOS simulator (macOS) | `localhost` | `npm start`, then press `i` |
 
 ---
+
+## Libraries
+
+Everything is installed by `npm install`; nothing else is needed. The main ones: Expo SDK 57 and React Native 0.86, expo-router (navigation), TanStack React Query (server state), react-hook-form with zod (forms and validation), expo-secure-store (session storage), expo-image and expo-image-picker (images), react-native-reanimated (animations) and react-native-toast-message (toasts).
 
 ## Development
 
