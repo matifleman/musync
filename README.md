@@ -9,8 +9,8 @@ Built with **Expo (React Native)**, expo-router and React Query. The backend is 
 ## Requirements
 
 - **The API running.** Follow the [musync-api quick start](https://github.com/matifleman/musync-api#readme); it only needs Docker.
-- **[Node.js](https://nodejs.org/) 20 LTS or newer** (includes `npm`).
-- **A phone with [Expo Go](https://expo.dev/go)** (Android or iOS, current store version: the app uses Expo SDK 57), connected to the **same Wi-Fi network** as your computer.
+- **[Node.js](https://nodejs.org/) 22.13+, 24.3+ or 26+** (includes `npm`). Expo SDK 58 does not support Node 20 or the odd-numbered lines (23, 25).
+- **A phone with [Expo Go](https://expo.dev/go)** (Android or iOS, current store version: the app uses Expo SDK 58), connected to the **same Wi-Fi network** as your computer.
 
 ## Quick start
 
@@ -72,7 +72,8 @@ Sign in with the demo account **`lucia@example.com`** / **`musync1234`** (the AP
 | Problem | Fix |
 |---|---|
 | `Network request failed` when signing in or signing up | The phone can't reach the API. Check the IP in `.env`, that both devices are on the same Wi-Fi, and that `http://<your-ip>:5000` opens in the phone's browser. On Windows, allow port 5000 through the firewall (or allow Docker Desktop when Windows asks). |
-| The QR code doesn't load the app | The phone and the computer must be on the same network. As a fallback, run `npx expo start --tunnel`. |
+| The QR code doesn't load the app | The phone and the computer must be on the same network, and some routers isolate devices from each other (the phone's browser shows `ERR_ADDRESS_UNREACHABLE` for `http://<your-ip>:8081/status`). As a fallback, install ngrok once with `npm install -g @expo/ngrok` and run `npm run start:tunnel`. The API must then be reachable from the phone too, for example through `cloudflared tunnel --url http://localhost:5000`, with that URL in `.env`. |
+| `Project is incompatible with this version of Expo Go` | Expo Go from the store only runs the latest SDK. Update Expo Go, or pull the latest version of this repo and run `npm install` again. |
 | Changes in `.env` aren't applied | Restart with `npx expo start -c`. |
 | `429 Too Many Requests` when logging in | Sign-in is limited to 5 attempts per minute. Wait a minute. |
 | Running the API inside WSL2 | Enable [mirrored networking](https://learn.microsoft.com/windows/wsl/networking#mirrored-mode-networking) so the phone can reach it at the Windows IP, or run the API with Docker Desktop on Windows. |
@@ -88,7 +89,7 @@ Sign in with the demo account **`lucia@example.com`** / **`musync1234`** (the AP
 
 ## Libraries
 
-Everything is installed by `npm install`; nothing else is needed. The main ones: Expo SDK 57 and React Native 0.86, expo-router (navigation), TanStack React Query (server state), react-hook-form with zod (forms and validation), expo-secure-store (session storage), expo-image and expo-image-picker (images), react-native-reanimated (animations) and react-native-toast-message (toasts).
+Everything is installed by `npm install`; nothing else is needed. The main ones: Expo SDK 58 and React Native 0.88, expo-router (navigation), TanStack React Query (server state), react-hook-form with zod (forms and validation), expo-secure-store (session storage), expo-image and expo-image-picker (images), react-native-reanimated (animations) and react-native-toast-message (toasts).
 
 ## Development
 
