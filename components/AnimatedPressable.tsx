@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import { Animated, Pressable, ViewStyle } from "react-native";
 
 type Props = {
@@ -8,7 +8,7 @@ type Props = {
 }
 
 export const AnimatedPressable = ({onPress, children, style}: Props) => {
-  const animatedOpacity = useRef(new Animated.Value(1)).current;
+  const [animatedOpacity] = useState(() => new Animated.Value(1));
 
   const handlePressIn = () => {
     Animated.timing(animatedOpacity, {

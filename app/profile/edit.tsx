@@ -88,6 +88,7 @@ export default function EditProfileScreen() {
         userName: currentUser.userName ?? "",
         bio: currentUser.bio ?? "",
       });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time seeding together with reset(), which can't run during render
       setSelectedInstruments(currentUser.favoriteInstruments ?? []);
       setSelectedGenres(currentUser.favoriteGenres ?? []);
       setPictureUri(currentUser.profilePicture);

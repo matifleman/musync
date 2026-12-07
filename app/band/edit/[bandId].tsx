@@ -82,6 +82,7 @@ export default function EditBandScreen() {
   useEffect(() => {
     if (band && !hasInitialized) {
       reset({ name: band.name, instrumentIds: band.requiredInstruments.map((i) => i.id) });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time seeding together with reset(), which can't run during render
       setSelectedInstruments(band.requiredInstruments);
       setSelectedGenres(band.genres);
       setPictureUri(band.profilePicture);

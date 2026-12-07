@@ -131,6 +131,7 @@ export default function CreateScreen() {
   useEffect(() => {
     if (!isFocused) {
       resetPostForm({ caption: "", image: "", genreIds: [] });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clears local state on blur together with the react-hook-form resets, which can't run during render
       setPreviewUri(null);
       resetBandForm({ name: "", instrumentIds: [] });
       setBandPictureUri(null);
