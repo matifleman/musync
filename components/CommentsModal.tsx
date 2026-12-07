@@ -120,7 +120,7 @@ export default function CommentsModal({ isVisible, onClose, postId, postAuthorId
         )}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color={COLORS.lightBlueX2} /> : null}
+        ListFooterComponent={isFetchingNextPage ? <ActivityIndicator color={COLORS.lightBlueX2} /> : undefined}
         keyboardShouldPersistTaps="handled"
       />
     );

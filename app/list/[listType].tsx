@@ -161,7 +161,7 @@ export default function ListScreen() {
           onEndReachedThreshold={0.5}
           ListFooterComponent={isFetchingNextPage ? (
             <ActivityIndicator size="small" color={COLORS.white} style={styles.footerLoading} />
-          ) : null}
+          ) : undefined}
           ListEmptyComponent={
             <EmptyState {...EMPTY_STATES[listType]} />
           }
@@ -176,7 +176,7 @@ export default function ListScreen() {
           onEndReachedThreshold={0.5}
           ListFooterComponent={isFetchingNextPage ? (
             <ActivityIndicator size="small" color={COLORS.white} style={styles.footerLoading} />
-          ) : null}
+          ) : undefined}
           ListEmptyComponent={
             <EmptyState {...EMPTY_STATES[listType]} />
           }

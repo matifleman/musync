@@ -130,7 +130,7 @@ export default function Index() {
           onEndReachedThreshold={0.5}
           ListFooterComponent={isFetchingNextPage ? (
             <View style={styles.footerLoading}><EqualizerLoader /></View>
-          ) : null}
+          ) : undefined}
           ListEmptyComponent={
             error ? (
               <EmptyState icon="wifi-off" title="Couldn't load posts" subtitle={error.message} />

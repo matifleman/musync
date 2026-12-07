@@ -71,7 +71,7 @@ export default function SuggestionsCarousel<T>({
             <View style={styles.footer}>
               <ActivityIndicator size="small" color={COLORS.white} />
             </View>
-          ) : null
+          ) : undefined
         }
       />
     )

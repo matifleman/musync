@@ -189,7 +189,7 @@ export default function Search() {
           ListFooterComponent={
             loadingMore ? (
               <ActivityIndicator size="small" color={COLORS.white} style={styles.footerLoading} />
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>

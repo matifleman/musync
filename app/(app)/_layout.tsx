@@ -20,16 +20,16 @@ export default function AppLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{
-        tabBarIcon: ({color}) => <Entypo name="home" color={color} size={iconSize} />,
+        tabBarIcon: ({color}) => <Entypo name="home" color={color as string} size={iconSize} />,
       }} />
       <Tabs.Screen name="search" options={{
-        tabBarIcon: ({color}) => <FontAwesome name="search" color={color} size={iconSize} /> 
+        tabBarIcon: ({color}) => <FontAwesome name="search" color={color as string} size={iconSize} /> 
       }} />
       <Tabs.Screen name="create" options={{
-        tabBarIcon: ({color}) => <MaterialIcons name="add-circle" color={color} size={iconSize} /> 
+        tabBarIcon: ({color}) => <MaterialIcons name="add-circle" color={color as string} size={iconSize} /> 
       }} />
       <Tabs.Screen name="profile" options={{
-        tabBarIcon: ({color}) => <FontAwesome name="user-circle-o" color={color} size={iconSize} /> 
+        tabBarIcon: ({color}) => <FontAwesome name="user-circle-o" color={color as string} size={iconSize} /> 
       }} />
     </Tabs>
   )
