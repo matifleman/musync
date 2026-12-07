@@ -9,6 +9,7 @@ Musync — a music-focused social app (Spanish description in README: users uplo
 ## Commands
 
 - `npm start` — start the Expo dev server
+- `npm run start:tunnel` — start the dev server through an ngrok tunnel with a cleared cache (`expo start --tunnel ngrok -c`; since SDK 58 plain `--tunnel` uses the Expo tunnel, which needs `expo login`), for when the phone can't reach the computer on the LAN. Needs `@expo/ngrok` installed globally, and the API must also be reachable from the phone (e.g. a `cloudflared` tunnel set in `.env`)
 - `npm run android` / `npm run ios` / `npm run web` — start the dev server targeting a specific platform
 - `npm run lint` — run `expo lint` (ESLint via `eslint-config-expo` flat config)
 - `npm run reset-project` — runs `scripts/reset-project.js` (referenced in package.json; script not present in the repo yet)
